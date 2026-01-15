@@ -3,9 +3,9 @@ export interface User {
   name: string;
   email?: string;
   phone?: string;
+  credits?: number;
   password?: string;
   profileImage?: string;
-  instaUserName?: string;
 }
 
 export interface SideNavItem {

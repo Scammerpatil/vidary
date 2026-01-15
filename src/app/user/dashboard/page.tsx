@@ -18,6 +18,10 @@ import {
 } from "@tabler/icons-react";
 import Title from "@/components/Title";
 import { useAuth } from "@/context/AuthContext";
+import { useEffect, useState } from "react";
+import axios from "axios";
+import toast from "react-hot-toast";
+import Loading from "@/components/Loading";
 
 /* ---------------- Types ---------------- */
 interface VidaryDashboardData {
@@ -30,48 +34,33 @@ interface VidaryDashboardData {
     title: string;
     duration: number;
     scenes: number;
-    status: "Completed" | "Processing";
+    status: "COMPLETED" | "GENERATING";
   }[];
 }
 
-/* ---------------- Dummy Data ---------------- */
-const dashboardData: VidaryDashboardData = {
-  totalVideos: 42,
-  avgDuration: 13.2,
-  totalScenes: 96,
-  activeGenerations: 2,
-  usageTrend: [
-    { date: "Jan 01", credits: 10 },
-    { date: "Jan 05", credits: 18 },
-    { date: "Jan 10", credits: 30 },
-    { date: "Jan 15", credits: 22 },
-    { date: "Jan 20", credits: 40 },
-  ],
-  recentVideos: [
-    {
-      title: "How Solar Panels Work",
-      duration: 14,
-      scenes: 2,
-      status: "Completed",
-    },
-    {
-      title: "What is Quantum Computing?",
-      duration: 12,
-      scenes: 2,
-      status: "Completed",
-    },
-    {
-      title: "AI in Healthcare",
-      duration: 15,
-      scenes: 3,
-      status: "Processing",
-    },
-  ],
-};
-
 export default function DashboardPage() {
   const { user } = useAuth();
-  const data = dashboardData;
+  const [loading, setLoading] = useState<boolean>(false);
+  const [data, setData] = useState<VidaryDashboardData | null>();
+
+  const fetchVideos = async () => {
+    setLoading(true);
+    try {
+      const res = await axios.get("/api/user/dashboard");
+      setData(res.data);
+    } catch (error) {
+      console.log(error);
+      toast.error("Something went wrong!!!");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchVideos();
+  }, []);
+
+  if (loading) return <Loading />;
 
   return (
     <div className="space-y-6">
@@ -87,7 +76,7 @@ export default function DashboardPage() {
             <IconVideo width={28} />
           </div>
           <div className="stat-title">Total Videos</div>
-          <div className="stat-value text-primary">{data.totalVideos}</div>
+          <div className="stat-value text-primary">{data?.totalVideos}</div>
           <div className="stat-desc">Generated so far</div>
         </div>
 
@@ -96,7 +85,7 @@ export default function DashboardPage() {
             <IconClock width={28} />
           </div>
           <div className="stat-title">Avg Duration</div>
-          <div className="stat-value text-secondary">{data.avgDuration}s</div>
+          <div className="stat-value text-secondary">{data?.avgDuration}s</div>
           <div className="stat-desc">Per video</div>
         </div>
 
@@ -105,7 +94,7 @@ export default function DashboardPage() {
             <IconLayersSubtract width={28} />
           </div>
           <div className="stat-title">Scenes Generated</div>
-          <div className="stat-value text-accent">{data.totalScenes}</div>
+          <div className="stat-value text-accent">{data?.totalScenes}</div>
           <div className="stat-desc">Veo clips</div>
         </div>
 
@@ -115,7 +104,7 @@ export default function DashboardPage() {
           </div>
           <div className="stat-title">Active Jobs</div>
           <div className="stat-value text-warning">
-            {data.activeGenerations}
+            {data?.activeGenerations}
           </div>
           <div className="stat-desc">Processing now</div>
         </div>
@@ -127,7 +116,7 @@ export default function DashboardPage() {
           Monthly AI Usage
         </h2>
         <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={data.usageTrend}>
+          <LineChart data={data?.usageTrend}>
             <Line
               type="monotone"
               dataKey="credits"
@@ -161,7 +150,7 @@ export default function DashboardPage() {
               </tr>
             </thead>
             <tbody>
-              {data.recentVideos.map((video, i) => (
+              {data?.recentVideos.map((video, i) => (
                 <tr key={i}>
                   <th>{i + 1}</th>
                   <td className="font-medium">{video.title}</td>
@@ -170,7 +159,7 @@ export default function DashboardPage() {
                   <td>
                     <span
                       className={`badge ${
-                        video.status === "Completed"
+                        video.status === "COMPLETED"
                           ? "badge-success"
                           : "badge-warning"
                       }`}

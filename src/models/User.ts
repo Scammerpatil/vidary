@@ -7,6 +7,8 @@ const UserSchema = new Schema(
     phone: { type: String, index: true },
     password: { type: String },
     profileImage: { type: String },
+    credits: { type: Number, default: 100 },
+    totalVideosGenerated: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
